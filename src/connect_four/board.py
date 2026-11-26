@@ -27,6 +27,7 @@ class Board:
 
 
     def valid_moves(self):
+        """ Return the columns that still have room for a piece."""
         moves = []
         for col in range(COLS):
             top_cell = self.grid[0][col]
