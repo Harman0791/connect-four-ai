@@ -5,38 +5,65 @@ SYMBOLS = {EMPTY: ".", 1: "X", 2: "O"}
 
 class Board:
     def __init__(self):
-        self.grid = [[EMPTY for _ in range(COLS)] for _ in range(ROWS)]
+        self.grid = []
+        for row_number in range(ROWS):
+            row = []
+            for col_number in range(COLS):
+                row.append(EMPTY)
+            self.grid.append(row)
+        
 
     def drop_piece(self, col, player):
-        if not 0 <= col < COLS:
+        if col < 0 or col >= COLS:
             raise ValueError(f"Column {col} is outside the board")
-        for row in range(ROWS - 1, -1, -1):
+
+        row = ROWS - 1
+        while row >= 0:
             if self.grid[row][col] == EMPTY:
                 self.grid[row][col] = player
                 return row
-        raise ValueError(f"Column {col} is full")
+            row = row - 1
+        raise ValueError(f"Column {col} in full")
+
 
     def valid_moves(self):
-        return [col for col in range(COLS) if self.grid[0][col] == EMPTY]
+        moves = []
+        for col in range(COLS):
+            top_cell = self.grid[0][col]
+            if top_cell == EMPTY:
+                moves.append(col)
+        return moves
 
+    def _four_in_a_row(self, start_row, start_col, d_row, d_col, player):
+        for step in range(4):
+            row = start_row + step * d_row
+            col = start_col + step * d_col
+
+            if row < 0 or row >= ROWS or col < 0 or col >= COLS:
+                return False
+
+            if self.grid[row][col] != player:
+                return False
+
+        return True
+    
     def is_winner(self, player):
         directions = [(0, 1), (1, 0), (1, 1), (1, -1)]
         for row in range(ROWS):
             for col in range(COLS):
-                for d_row, d_col in directions:
-                    end_row = row + 3 * d_row
-                    end_col = col + 3 * d_col
-                    if not (0 <= end_row < ROWS and 0 <= end_col < COLS):
-                        continue
-                    if all(
-                        self.grid[row + i * d_row][col + i * d_col] == player
-                        for i in range(4)
-                    ):
+                for direction in directions:
+                    d_row = direction[0]
+                    d_col = direction[1]
+                    if self._four_in_a_row(row,col,d_row, d_col,player):
                         return True
         return False
 
     def is_full(self):
-        return not self.valid_moves()
+        moves = self.valid_moves()
+        if len(moves) == 0:
+            return True
+        return False
+    
 
     def copy(self):
         new_board = Board()
@@ -44,11 +71,18 @@ class Board:
         return new_board
     
     def __str__(self):
-        return "\n".join(
-            " ".join(SYMBOLS[cell] for cell in row) for row in self.grid
-        )
+        lines = []
+        for row in self.grid:
+            symbols = []
+            for cell in row:
+                symbols.append(SYMBOLS[cell])
+            lines.append(" ".join(symbols))
+        return "\n".join(lines)
+
     
     def copy(self):
         new_board = Board()
-        new_board.grid = [row[:] for row in self.grid]
+        for row in range(ROWS):
+            for col in range(COLS):
+                new_board.grid[row][col] = self.grid[row][col]
         return new_board
