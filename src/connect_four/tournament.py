@@ -30,3 +30,27 @@ def play_game(agent1, agent2):
             player = 2
         else:
             player = 1
+
+def run_match(agent_a,agent_b, games):
+    """ Play many games, swaps teh starting position, count results for agent A"""
+    results = {"wins":0, "losses": 0, "draws":0}
+
+    for game_number in range(games):
+        #Even games: A goes first. Odd games: B goes first
+        if game_number % 2 == 0:
+            result = play_game(agent_a,agent_b)
+            a_player = 1
+        else:
+            result = play_game(agent_b, agent_a)
+            a_player = 2
+       #Count the result from A's point of view
+        if result == 0:
+            results["draws"] = results["draws"] + 1
+        elif result == a_player:
+            results["wins"] = results["wins"] + 1
+        else:
+            results["losses"] = results["losses"] + 1
+    return results
+
+
+
