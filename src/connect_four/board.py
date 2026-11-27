@@ -14,6 +14,7 @@ class Board:
         
 
     def drop_piece(self, col, player):
+        """ Drp teh piece into teh column and return teh row where it lands"""
         if col < 0 or col >= COLS:
             raise ValueError(f"Column {col} is outside the board")
 
@@ -36,6 +37,7 @@ class Board:
         return moves
 
     def _four_in_a_row(self, start_row, start_col, d_row, d_col, player):
+        """Check for if the player has four in a row on the grid"""
         for step in range(4):
             row = start_row + step * d_row
             col = start_col + step * d_col
@@ -49,6 +51,7 @@ class Board:
         return True
     
     def is_winner(self, player):
+        """ Return whether a player is a winner by checking all possible directions"""
         directions = [(0, 1), (1, 0), (1, 1), (1, -1)]
         for row in range(ROWS):
             for col in range(COLS):
@@ -60,18 +63,14 @@ class Board:
         return False
 
     def is_full(self):
+        """Return true of no column has any space"""
         moves = self.valid_moves()
         if len(moves) == 0:
             return True
         return False
-    
-
-    def copy(self):
-        new_board = Board()
-        new_board.grid = [row[:] for row in self.grid]
-        return new_board
-    
+     
     def __str__(self):
+        """ Reurns teh board as a text, .,o,x"""
         lines = []
         for row in self.grid:
             symbols = []
@@ -82,6 +81,7 @@ class Board:
 
     
     def copy(self):
+        """ Create an intependent copy of board"""
         new_board = Board()
         for row in range(ROWS):
             for col in range(COLS):

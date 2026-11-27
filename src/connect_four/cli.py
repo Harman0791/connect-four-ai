@@ -1,11 +1,16 @@
-from connect_four.agents import HeuristicAgent
+""" Play connect four in terminal"""
+
+from connect_four.agents import MinimaxAgent
 from connect_four.board import Board, COLS
 
 
 def show(board):
     print()
     print(board)
-    print(" ".join(str(col + 1) for col in range(COLS)))
+    numbers = []
+    for col in range(COLS):
+        numbers.append(str(col + 1))
+    print(" ".join(numbers))
 
 
 def ask_for_column(player):
@@ -45,4 +50,4 @@ def play(opponent=None):
 
 if __name__ == "__main__":
     answer = input("Play against the computer? (y/n): ").strip().lower()
-    play(HeuristicAgent() if answer == "y" else None)
+    play(MinimaxAgent() if answer == "y" else None)

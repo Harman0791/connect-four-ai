@@ -2,14 +2,19 @@ from connect_four.board import Board, ROWS, COLS, EMPTY
 import pytest
 
 def test_new_board_has_correct_size():
+    """ A new board has 6 rows each with 7 cells"""
     board = Board()
     assert len(board.grid) == ROWS
-    assert all(len(row) == COLS for row in board.grid)
+    for row in board.grid:
+        assert len(row) == COLS
 
 def test_new_board_is_empty():
+    """ Every cell on a new board is empty"""
     board = Board()
-    assert all(cell == EMPTY for row in board.grid for cell in row)
-
+    for row in board.grid:
+        for cell in row:
+            assert cell == EMPTY       
+        
 
 def test_rows_are_independent():
     board = Board()
@@ -121,7 +126,7 @@ def test_copy_is_independent():
 def test_copy_is_independent():
     board = Board()
     board.drop_piece(0, 1)
-    copy = board.copy()
-    copy.drop_piece(0, 2)
+    board_copy = board.copy()
+    board_copy.drop_piece(0, 2)
     assert board.grid[ROWS - 2][0] == EMPTY
-    assert copy.grid[ROWS - 2][0] == 2
+    assert board_copy.grid[ROWS - 2][0] == 2
