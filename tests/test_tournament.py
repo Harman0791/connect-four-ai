@@ -1,5 +1,6 @@
 from connect_four.agents import MinimaxAgent, RandomAgent
 from connect_four.tournament import play_game, run_match
+import random
 
 def test_game_ends_with_valid_result():
     """ A game always ends with either of the player winning or a draw"""
@@ -47,3 +48,49 @@ def test_agents_take_turns_going_first():
     run_match(agent_a, RandomAgent(seed=0), 4)
     assert 1 in agent_a.players_seen
     assert 2 in agent_a.players_seen
+
+class FirstBoardRecorder:
+    """A fake agent for tests: remembers the board it sees on its first turn."""
+
+    def __init__(self):
+        self.first_board = None
+
+    def choose_move(self, board, player):
+        if self.first_board is None:
+            self.first_board = board.copy()
+        return board.valid_moves()[0]
+
+
+def count_pieces(board):
+    """Return how many pieces are on the board."""
+    count = 0
+    for row in board.grid:
+        for cell in row:
+            if cell != 0:
+                count = count + 1
+    return count
+
+
+def test_opening_moves_are_played_before_agents_start():
+    """With 4 opening moves, the first agent sees 4 pieces on the board."""
+    recorder = FirstBoardRecorder()
+    play_game(recorder, RandomAgent(seed=0), opening_moves=4, rng=random.Random(1))
+    assert count_pieces(recorder.first_board) == 4
+
+
+def test_same_seed_gives_same_opening():
+    """The same seed always produces the same opening."""
+    first = FirstBoardRecorder()
+    second = FirstBoardRecorder()
+    play_game(first, RandomAgent(seed=0), opening_moves=4, rng=random.Random(1))
+    play_game(second, RandomAgent(seed=0), opening_moves=4, rng=random.Random(1))
+    assert first.first_board.grid == second.first_board.grid
+
+
+def test_different_seeds_give_different_openings():
+    """Different seeds produce different openings."""
+    first = FirstBoardRecorder()
+    second = FirstBoardRecorder()
+    play_game(first, RandomAgent(seed=0), opening_moves=4, rng=random.Random(1))
+    play_game(second, RandomAgent(seed=0), opening_moves=4, rng=random.Random(2))
+    assert first.first_board.grid != second.first_board.grid
