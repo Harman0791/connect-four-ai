@@ -2,10 +2,11 @@
 
 import streamlit as st
 
-from connect_four.agents import MinimaxAgent
+from connect_four.agents import HeuristicAgent, MinimaxAgent
 from connect_four.board import COLS, Board
 
 PIECES = {0: "\u26aa", 1: "\U0001F534", 2: "\U0001F7E1"}
+DIFFICULTIES =["EASY", "MEDIUM", "HARD"]
 HUMAN = 1
 COMPUTER = 2
 
@@ -19,6 +20,14 @@ def board_to_text(board):
             symbols.append(PIECES[cell])
         lines.append(" ".join(symbols))
     return "\n".join(lines)
+
+def make_agent(difficulty):
+    """ Return COmputer players for the chosen difficulty"""
+    if difficulty == "EASY":
+        return HeuristicAgent()
+    if difficulty == "Medium":
+        return MinimaxAgent(depth=2)
+    return MinimaxAgent(depth = 5)
 
 
 def new_game():
@@ -47,7 +56,7 @@ def play_column(col):
         st.session_state.game_over = True
         return
 
-    agent = MinimaxAgent(depth=4)
+    agent = make_agent(st.session_state.difficulty)
     computer_col = agent.choose_move(board, COMPUTER)
     board.drop_piece(computer_col, COMPUTER)
 
@@ -65,6 +74,7 @@ if "board" not in st.session_state:
     new_game()
 
 st.title("Connect Four vs Minimax")
+st.radio("Difficulty", DIFFICULTIES, index=2, key="difficulty", horizontal=True)
 st.write("You are \U0001F534. The computer is \U0001F7E1.")
 
 buttons = st.columns(COLS)
