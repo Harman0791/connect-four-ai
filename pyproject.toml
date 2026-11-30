@@ -6,6 +6,7 @@
    name = "connect-four-ai"
    version = "0.1.0"
    requires-python = ">=3.11"
+   dependencies=["streamlit"]
 
    [tool.pytest.ini_options]
    pythonpath = ["src"]
